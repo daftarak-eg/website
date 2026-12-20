@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Builds the daftarak-eg.com copy from the daftarak-eg.github.io repo.
-#   bash scripts/build.sh <path-to-daftarak-eg.github.io checkout> <out-dir>
+#   bash scripts/build.sh <path-to-daftarak-eg.github.io checkout> <out-dir> [dir with tutorial *.mp4]
 # app/ and daftarak/ are copied byte for byte (the app checks its own signature,
 # and update bundles are signed). Only the public pages get the new address.
 set -euo pipefail
-SRC="${1:?source dir}"; OUT="${2:?out dir}"; DOMAIN="daftarak-eg.com"
+SRC="${1:?source dir}"; OUT="${2:?out dir}"; VID="${3:-}"; DOMAIN="daftarak-eg.com"
 rm -rf "$OUT"; mkdir -p "$OUT"
 (cd "$SRC" && tar --exclude=.git --exclude=.github -cf - .) | (cd "$OUT" && tar -xf -)
 for f in index.html terms.html store/index.html; do
@@ -21,4 +21,9 @@ sed -i -e "s#https://github.com/minaisaac129-lgtm/daftarak/releases/latest/downl
 echo "$DOMAIN" > "$OUT/CNAME"
 # Safety: app/ and daftarak/ must be identical to the source
 diff -r "$SRC/app" "$OUT/app" && diff -r "$SRC/daftarak" "$OUT/daftarak"
+# Tutorial videos (from the daftarak repo) served at https://daftarak-eg.com/daftarak/N-name.mp4
+if [ -n "$VID" ]; then
+  n=$(find "$VID" -maxdepth 1 -name '*.mp4' | wc -l); [ "$n" -ge 16 ]
+  cp "$VID"/*.mp4 "$OUT/daftarak/"
+fi
 echo "built $OUT"

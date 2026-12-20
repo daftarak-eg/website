@@ -28,7 +28,14 @@ jobs:
         with:
           repository: daftarak-eg/daftarak-eg.github.io
           path: _src
-      - run: bash scripts/build.sh _src _site
+      - uses: actions/checkout@v4
+        with:
+          repository: minaisaac129-lgtm/daftarak
+          path: _vid
+          sparse-checkout: |
+            /*.mp4
+          sparse-checkout-cone-mode: false
+      - run: bash scripts/build.sh _src _site _vid
       # GitHub stops scheduled runs after 60 days with no commits: touch a file every ~45 days
       - name: Keep schedule alive
         if: github.event_name == 'schedule'
