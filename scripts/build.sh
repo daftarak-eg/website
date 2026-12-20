@@ -19,6 +19,9 @@ grep -q 'daftarak' "$OUT/Daftarak.html"
 sed -i -e "s#https://github.com/minaisaac129-lgtm/daftarak/releases/latest/download/Daftarak.html#https://$DOMAIN/Daftarak.html#g" \
        -e 's#id="msh-pc" href="\#"#id="msh-pc" href="\#" download="Daftarak.html"#' "$OUT/index.html"
 echo "$DOMAIN" > "$OUT/CNAME"
+# Search engines: only the public pages; the app and update files stay out of results
+printf 'User-agent: *\nDisallow: /app/\nDisallow: /daftarak/\nDisallow: /store/\nSitemap: https://%s/sitemap.xml\n' "$DOMAIN" > "$OUT/robots.txt"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://%s/</loc></url>\n<url><loc>https://%s/terms.html</loc></url>\n</urlset>\n' "$DOMAIN" "$DOMAIN" > "$OUT/sitemap.xml"
 # Safety: app/ and daftarak/ must be identical to the source
 diff -r "$SRC/app" "$OUT/app" && diff -r "$SRC/daftarak" "$OUT/daftarak"
 # Tutorial videos (from the daftarak repo) served at https://daftarak-eg.com/daftarak/N-name.mp4
